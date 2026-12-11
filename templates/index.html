@@ -1,0 +1,33 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEXORA</title>
+</head>
+<body>
+
+    <h1>LEXORA</h1>
+    <p>Clarity in every clause.</p>
+
+    <h2>Upload your document</h2>
+
+    <form action="/upload" method="POST" enctype="multipart/form-data">
+
+        <label for="document">Choose a PDF or image:</label>
+
+        <input
+            type="file"
+            id="document"
+            name="document"
+            accept=".pdf,.jpg,.jpeg,.png"
+            required
+        >
+
+        <button type="submit">Upload Document</button>
+
+    </form>
+
+</body>
+</html>
