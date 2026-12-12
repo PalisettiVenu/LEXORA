@@ -1,3 +1,4 @@
+import re
 
 from pathlib import Path
 from io import BytesIO
@@ -58,3 +59,36 @@ def validate_document(filename, file_data):
         return False, "The document is invalid or corrupted."
 
     return True, "Document validation successful."
+
+
+def validate_document_content(pages):
+
+    if not pages:
+        return False, "The document contains no pages."
+
+    full_text = "\n".join(
+        page.get("text", "") for page in pages
+    )
+
+    # Remove unreadable text markers
+    full_text = re.sub(
+        r"\[UNREADABLE\]|\bNO_TEXT\b",
+        "",
+        full_text,
+        flags=re.IGNORECASE
+    ).strip()
+
+    if not full_text:
+        return False, "No readable document text was found."
+
+    # Count meaningful characters
+    readable_characters = sum(
+        char.isalnum() for char in full_text
+    )
+
+    if readable_characters < 20:
+        return False, (
+            "The document does not contain enough readable text."
+        )
+
+    return True, None
