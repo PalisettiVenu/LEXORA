@@ -3,8 +3,12 @@ from flask import Flask, render_template, request, jsonify
 
 from utils.validators import (
     validate_document,
-    validate_document_content
+    validate_document_content,
+    validate_analysis_input
 )
+
+from services.ai_service import analyze_document
+from prompts.analysis_prompt import SUPPORTED_LANGUAGES
 
 from pathlib import Path
 
@@ -96,6 +100,54 @@ def upload_document():
         return jsonify({
             "error": "Unable to process the document image."
         }), 422
+
+@app.route("/analyze", methods=["POST"])
+def analyze_uploaded_document():
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "error": "Invalid JSON request."
+        }), 400
+
+    pages = data.get("pages")
+    language = data.get("language", "en")
+
+    if (
+        not isinstance(language, str)
+        or language not in SUPPORTED_LANGUAGES
+    ):
+        return jsonify({
+            "error": "Unsupported language."
+        }), 400
+
+    valid, error = validate_analysis_input(pages)
+
+    if not valid:
+        return jsonify({
+            "error": error
+        }), 400
+
+    try:
+
+        analysis = analyze_document(
+            pages,
+            language
+        )
+
+        return jsonify({
+            "message": "Document analyzed successfully.",
+            "analysis": analysis
+        }), 200
+
+    except Exception:
+
+        app.logger.exception("Document analysis failed")
+
+        return jsonify({
+            "error": "Unable to analyze the document. Please try again."
+        }), 502
 
 
 

@@ -92,3 +92,67 @@ def validate_document_content(pages):
         )
 
     return True, None
+
+def validate_analysis_input(pages):
+
+    if not isinstance(pages, list) or not pages:
+        return False, "Document pages are required."
+
+    if len(pages) > 30:
+        return False, "Documents cannot exceed 30 pages."
+
+    total_characters = 0
+    seen_pages = set()
+
+    for page in pages:
+
+        if not isinstance(page, dict):
+            return False, "Invalid page structure."
+
+        page_number = page.get("page_number")
+        lines = page.get("lines")
+
+        if type(page_number) is not int or page_number < 1:
+            return False, "Invalid page number."
+
+        if page_number in seen_pages:
+            return False, "Duplicate page number."
+
+        seen_pages.add(page_number)
+
+        if not isinstance(lines, list):
+            return False, "Invalid document lines."
+
+        seen_lines = set()
+
+        for line in lines:
+
+            if not isinstance(line, dict):
+                return False, "Invalid line structure."
+
+            line_number = line.get("line_number")
+            text = line.get("text")
+
+            if type(line_number) is not int or line_number < 1:
+                return False, "Invalid line number."
+
+            if line_number in seen_lines:
+                return False, "Duplicate line number."
+
+            seen_lines.add(line_number)
+
+            if not isinstance(text, str) or not text.strip():
+                return False, "Invalid line text."
+
+            if "\n" in text or "\r" in text:
+                return False, "Each line must contain single-line text."
+
+            total_characters += len(text)
+
+            if total_characters > 200000:
+                return False, "Document text exceeds the supported limit."
+
+    if total_characters == 0:
+        return False, "No readable document text was found."
+
+    return True, ""

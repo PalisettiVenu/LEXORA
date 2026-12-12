@@ -5,6 +5,15 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
+from prompts.analysis_prompt import (
+    build_analysis_prompt,
+    SUPPORTED_LANGUAGES
+)
+
+from schemas.analysis_schema import DocumentAnalysis
+
+from services.evidence_service import validate_analysis_evidence
+
 load_dotenv()
 
 
@@ -58,3 +67,66 @@ def extract_image_text(image_data, mime_type):
         )
 
         return (response.text or "").strip()
+
+def format_document_text(pages):
+
+    formatted_lines = []
+
+    for page in pages:
+
+        page_number = page["page_number"]
+
+        for line in page["lines"]:
+
+            line_number = line["line_number"]
+            text = line["text"]
+
+            formatted_lines.append(
+                f"[Page {page_number}, Line {line_number}] {text}"
+            )
+
+    return "\n".join(formatted_lines)
+
+def analyze_document(pages, language="en"):
+
+    if language not in SUPPORTED_LANGUAGES:
+        raise ValueError("Unsupported language.")
+
+    model_name = os.getenv("GEMINI_MODEL")
+
+    if not model_name:
+        raise ValueError("Gemini model is missing.")
+
+    document_text = format_document_text(pages)
+
+    if not document_text.strip():
+        raise ValueError("No readable document text was found.")
+
+    prompt = build_analysis_prompt(
+        document_text,
+        language
+    )
+
+    with get_gemini_client() as client:
+
+        response = client.models.generate_content(
+            model=model_name,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=DocumentAnalysis,
+                temperature=0.1
+            )
+        )
+
+        if not response.text:
+            raise ValueError("AI returned an empty response.")
+
+        analysis = DocumentAnalysis.model_validate_json(
+            response.text
+        )
+
+        result = analysis.model_dump()
+        result["language"] = language
+
+        return result
