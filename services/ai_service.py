@@ -1,6 +1,9 @@
 
 import os
 
+from prompts.chat_prompt import build_chat_prompt
+from schemas.chat_schema import ChatResponse
+
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
@@ -12,9 +15,17 @@ from prompts.analysis_prompt import (
 
 from schemas.analysis_schema import DocumentAnalysis
 
-from services.evidence_service import validate_analysis_evidence
+from services.evidence_service import (
+    validate_analysis_evidence,
+    validate_chat_evidence
+)
 
 load_dotenv()
+
+UNAVAILABLE_ANSWERS = {
+    "en": "This information is not available in the uploaded document.",
+    "te": "మీరు అడిగిన సమాచారం అప్‌లోడ్ చేసిన పత్రంలో అందుబాటులో లేదు."
+}
 
 
 def get_gemini_client():
@@ -128,5 +139,84 @@ def analyze_document(pages, language="en"):
 
         result = analysis.model_dump()
         result["language"] = language
+
+        # Validate source evidence
+        valid, errors = validate_analysis_evidence(
+            result,
+            pages
+        )
+
+        if not valid:
+            raise ValueError(
+                "AI evidence validation failed: "
+                + "; ".join(errors)
+            )
+
+        return result
+
+def answer_document_question(pages, question, language="en"):
+
+    if language not in SUPPORTED_LANGUAGES:
+        raise ValueError("Unsupported language.")
+
+    if not isinstance(question, str) or not question.strip():
+        raise ValueError("A question is required.")
+
+    question = question.strip()
+
+    model_name = os.getenv("GEMINI_MODEL")
+
+    if not model_name:
+        raise ValueError("Gemini model is missing.")
+
+    document_text = format_document_text(pages)
+
+    if not document_text.strip():
+        raise ValueError("No readable document text was found.")
+
+    prompt = build_chat_prompt(
+        document_text,
+        question,
+        language
+    )
+
+    with get_gemini_client() as client:
+
+        response = client.models.generate_content(
+            model=model_name,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=ChatResponse,
+                temperature=0.1
+            )
+        )
+
+        if not response.text:
+            raise ValueError("AI returned an empty response.")
+
+        chat_response = ChatResponse.model_validate_json(
+            response.text
+        )
+
+        result = chat_response.model_dump()
+        result["language"] = language
+
+        # Validate generated source evidence
+        valid, errors = validate_chat_evidence(
+            result,
+            pages
+        )
+
+        if not valid:
+            raise ValueError(
+                "Chat evidence validation failed: "
+                + "; ".join(errors)
+            )
+
+        # Use a consistent message for unavailable answers
+        if not result["answer_found"]:
+
+            result["answer"] = UNAVAILABLE_ANSWERS[language]
 
         return result

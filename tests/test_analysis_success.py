@@ -48,7 +48,8 @@ required_fields = [
     "amounts",
     "obligations",
     "consequences",
-    "warnings"
+    "warnings",
+    "checklist"
 ]
 
 
@@ -107,20 +108,33 @@ for language in ["en", "te"]:
 
     print("PASS: Consequences extracted")
 
-    valid, errors = validate_analysis_evidence(
-        analysis,
-        pages
-    )
+    assert analysis["checklist"]
 
-    assert valid, errors
+    print("PASS: Action checklist generated")
 
-    print("PASS: Source evidence validated")
+    for item in analysis["checklist"]:
 
-    print(json.dumps(
-        analysis,
-        indent=4,
-        ensure_ascii=False
-    ))
+        assert item["action"].strip()
+
+        assert "deadline" in item
+
+        assert item["priority"] in [
+            "high",
+            "medium",
+            "low"
+        ]
+
+        assert item["sources"]
+
+        print("PASS: Checklist structure validated")
+        valid, errors = validate_analysis_evidence(
+            analysis,
+            pages
+        )
+
+        assert valid, errors
+
+        print("PASS: Source evidence validated")
 
 
-print("\nAll successful API integration tests passed.")
+    print("\nAll successful API integration tests passed.")

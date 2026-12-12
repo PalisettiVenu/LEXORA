@@ -47,7 +47,8 @@ def validate_analysis_evidence(analysis, pages):
         "amounts",
         "obligations",
         "consequences",
-        "warnings"
+        "warnings",
+        "checklist"
     ]
 
     errors = []
@@ -77,5 +78,49 @@ def validate_analysis_evidence(analysis, pages):
                         f"Page {source['page_number']}, "
                         f"Line {source['line_number']}."
                     )
+
+    return len(errors) == 0, errors
+
+def validate_chat_evidence(chat_response, pages):
+
+    errors = []
+
+    answer = chat_response["answer"]
+    answer_found = chat_response["answer_found"]
+    sources = chat_response["sources"]
+
+    if not answer.strip():
+        errors.append("Chat answer cannot be empty.")
+
+    # Handle unavailable answers
+    if not answer_found:
+
+        if sources:
+            errors.append(
+                "Unavailable answers must not contain sources."
+            )
+
+        return len(errors) == 0, errors
+
+    # Supported answers require evidence
+    if not sources:
+
+        errors.append(
+            "Chat answer is missing source evidence."
+        )
+
+        return False, errors
+
+    source_index = build_source_index(pages)
+
+    for source in sources:
+
+        if not validate_source(source, source_index):
+
+            errors.append(
+                f"Invalid chat evidence at "
+                f"Page {source['page_number']}, "
+                f"Line {source['line_number']}."
+            )
 
     return len(errors) == 0, errors

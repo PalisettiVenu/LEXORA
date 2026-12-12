@@ -31,6 +31,9 @@ ANALYSIS REQUIREMENTS:
 5. Identify actions and obligations of the reader.
 6. Explain the consequences of failing to meet obligations.
 7. Highlight important conditions, risks and warnings.
+8. Generate an actionable next-step checklist for the reader.
+   Include actions, deadlines, priorities and supporting
+   source evidence.
 
 ACCURACY RULES:
 
@@ -46,14 +49,42 @@ ACCURACY RULES:
 9. Do not treat every obligation as the reader's obligation
    if the document assigns it to another party.
 
+CHECKLIST RULES:
+
+1. Generate clear and actionable tasks based only on
+   the supplied document.
+2. Begin each action with a clear action verb.
+3. Include only actions applicable to the reader.
+4. Preserve all relevant dates, amounts and conditions.
+5. Include the deadline exactly as stated in the document.
+6. If no deadline is specified, set deadline to null.
+7. Assign priority using the following guidelines:
+   - high: Critical obligations, urgent actions or actions
+     with serious stated consequences.
+   - medium: Required actions without immediate urgency.
+   - low: Optional or routine actions stated in the document.
+8. Do not invent urgency, deadlines or obligations.
+9. Avoid duplicate or unnecessary checklist items.
+10. Include at least one exact source reference for
+    every checklist item.
+11. Include multiple source references when an action
+    depends on multiple document lines.
+12. Preserve conditional obligations and do not present
+    them as unconditional requirements.
+13. Return an empty checklist if the document contains
+    no applicable actions.
+
 LANGUAGE RULES:
 
-1. Write the document_type, all finding titles and all
-   explanations in {language_name}.
+1. Write the document_type, all finding titles,
+   explanations and checklist actions in {language_name}.
 2. Use simple words that an ordinary person can understand.
 3. Avoid unnecessary technical or legal terminology.
 4. Preserve original source quotations without translation.
 5. Keep JSON field names in English.
+6. Keep priority values in English: high, medium or low.
+7. Preserve original deadline values and source quotations
+   without translation.
 
 SOURCE EVIDENCE RULES:
 

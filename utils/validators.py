@@ -156,3 +156,24 @@ def validate_analysis_input(pages):
         return False, "No readable document text was found."
 
     return True, ""
+
+MAX_QUESTION_LENGTH = 1000
+
+
+def validate_chat_question(question):
+
+    if not isinstance(question, str):
+        return False, "Question must be a string."
+
+    question = question.strip()
+
+    if not question:
+        return False, "A question is required."
+
+    if len(question) > MAX_QUESTION_LENGTH:
+        return False, (
+            f"Question must not exceed "
+            f"{MAX_QUESTION_LENGTH} characters."
+        )
+
+    return True, ""

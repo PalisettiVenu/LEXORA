@@ -1,3 +1,5 @@
+from typing import Literal, Optional
+
 from pydantic import BaseModel
 
 
@@ -30,6 +32,13 @@ class DocumentFinding(BaseModel):
     sources: list[SourceReference]
 
 
+class ChecklistItem(BaseModel):
+    action: str
+    deadline: Optional[str]
+    priority: Literal["high", "medium", "low"]
+    sources: list[SourceReference]
+
+
 class DocumentAnalysis(BaseModel):
     document_type: str
     language: str
@@ -39,3 +48,4 @@ class DocumentAnalysis(BaseModel):
     obligations: list[DocumentFinding]
     consequences: list[DocumentFinding]
     warnings: list[DocumentFinding]
+    checklist: list[ChecklistItem]

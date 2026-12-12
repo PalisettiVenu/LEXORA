@@ -4,10 +4,13 @@ from flask import Flask, render_template, request, jsonify
 from utils.validators import (
     validate_document,
     validate_document_content,
-    validate_analysis_input
+    validate_analysis_input,
+    validate_chat_question
 )
-
-from services.ai_service import analyze_document
+from services.ai_service import (
+    analyze_document,
+    answer_document_question
+)
 from prompts.analysis_prompt import SUPPORTED_LANGUAGES
 
 from pathlib import Path
@@ -147,6 +150,66 @@ def analyze_uploaded_document():
 
         return jsonify({
             "error": "Unable to analyze the document. Please try again."
+        }), 502
+
+@app.route("/chat", methods=["POST"])
+def chat():
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "error": "Invalid JSON request."
+        }), 400
+
+    pages = data.get("pages")
+    question = data.get("question")
+    language = data.get("language", "en")
+
+    # Validate language
+    if (
+        not isinstance(language, str)
+        or language not in SUPPORTED_LANGUAGES
+    ):
+        return jsonify({
+            "error": "Unsupported language."
+        }), 400
+
+    # Validate document pages
+    valid, message = validate_analysis_input(pages)
+
+    if not valid:
+        return jsonify({
+            "error": message
+        }), 400
+
+    # Validate question
+    valid, message = validate_chat_question(question)
+
+    if not valid:
+        return jsonify({
+            "error": message
+        }), 400
+
+    try:
+
+        result = answer_document_question(
+            pages,
+            question.strip(),
+            language
+        )
+
+        return jsonify({
+            "message": "Question answered successfully.",
+            "chat": result
+        }), 200
+
+    except Exception:
+
+        app.logger.exception("Document chat failed.")
+
+        return jsonify({
+            "error": "Unable to answer the question. Please try again."
         }), 502
 
 
