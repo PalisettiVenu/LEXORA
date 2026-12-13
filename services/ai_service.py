@@ -1,6 +1,8 @@
 
 import os
 
+from utils.validators import validate_analysis_language
+
 from prompts.chat_prompt import build_chat_prompt
 from schemas.chat_schema import ChatResponse
 
@@ -35,7 +37,25 @@ def get_gemini_client():
     if not api_key:
         raise ValueError("Gemini API key is missing.")
 
-    return genai.Client(api_key=api_key)
+    return genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(
+            timeout=60000,
+            retry_options=types.HttpRetryOptions(
+                attempts=3,
+                initial_delay=2.0,
+                max_delay=8.0,
+                exp_base=2.0,
+                jitter=1.0,
+                http_status_codes=[
+                    500,
+                    502,
+                    503,
+                    504
+                ]
+            )
+        )
+    )
 
 
 def extract_image_text(image_data, mime_type):
@@ -111,49 +131,95 @@ def analyze_document(pages, language="en"):
     document_text = format_document_text(pages)
 
     if not document_text.strip():
-        raise ValueError("No readable document text was found.")
+        raise ValueError(
+            "No readable document text was found."
+        )
 
     prompt = build_analysis_prompt(
         document_text,
         language
     )
 
+    max_attempts = 2
+
     with get_gemini_client() as client:
 
-        response = client.models.generate_content(
-            model=model_name,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=DocumentAnalysis,
-                temperature=0.1
+        for attempt in range(max_attempts):
+
+            current_prompt = prompt
+
+            if attempt > 0:
+
+                current_prompt += """
+
+LANGUAGE CORRECTION REQUIRED:
+
+The previous response failed output language validation.
+
+Generate the complete analysis again.
+
+All document types, explanations, finding titles and
+checklist actions must follow the requested language.
+
+For Telugu, use natural Telugu script in every
+generated reader-facing field.
+
+Preserve all original source quotations exactly.
+Preserve all document facts, dates and amounts.
+
+Return only valid JSON matching the response schema.
+"""
+
+            response = client.models.generate_content(
+                model=model_name,
+                contents=current_prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=DocumentAnalysis,
+                    temperature=0.1
+                )
             )
-        )
 
-        if not response.text:
-            raise ValueError("AI returned an empty response.")
+            if not response.text:
+                raise ValueError(
+                    "AI returned an empty response."
+                )
 
-        analysis = DocumentAnalysis.model_validate_json(
-            response.text
-        )
-
-        result = analysis.model_dump()
-        result["language"] = language
-
-        # Validate source evidence
-        valid, errors = validate_analysis_evidence(
-            result,
-            pages
-        )
-
-        if not valid:
-            raise ValueError(
-                "AI evidence validation failed: "
-                + "; ".join(errors)
+            analysis = DocumentAnalysis.model_validate_json(
+                response.text
             )
 
-        return result
+            result = analysis.model_dump()
+            result["language"] = language
 
+            # Validate source evidence
+            valid, errors = validate_analysis_evidence(
+                result,
+                pages
+            )
+
+            if not valid:
+                raise ValueError(
+                    "AI evidence validation failed: "
+                    + "; ".join(errors)
+                )
+
+            # Validate generated output language
+            valid, errors = validate_analysis_language(
+                result,
+                language
+            )
+
+            if valid:
+                return result
+
+            # Stop after the final permitted attempt
+            if attempt == max_attempts - 1:
+
+                raise ValueError(
+                    "AI language validation failed: "
+                    + "; ".join(errors)
+                )
 def answer_document_question(pages, question, language="en"):
 
     if language not in SUPPORTED_LANGUAGES:

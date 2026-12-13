@@ -8,7 +8,11 @@ from PIL import Image
 
 
 ALLOWED_EXTENSIONS = {".pdf", ".jpg", ".jpeg", ".png"}
+
 MAX_FILE_SIZE = 10 * 1024 * 1024
+MAX_PDF_PAGES = 30
+MAX_IMAGE_PIXELS = 12_000_000
+MAX_IMAGE_DIMENSION = 6000
 
 
 def validate_document(filename, file_data):
@@ -16,7 +20,9 @@ def validate_document(filename, file_data):
     extension = Path(filename).suffix.lower()
 
     if extension not in ALLOWED_EXTENSIONS:
-        return False, "Unsupported file format. Upload a PDF, JPG or PNG."
+        return False, (
+            "Unsupported file format. Upload a PDF, JPG or PNG."
+        )
 
     if not file_data:
         return False, "The uploaded file is empty."
@@ -37,10 +43,18 @@ def validate_document(filename, file_data):
                     return False, "Invalid PDF document."
 
                 if pdf.needs_pass:
-                    return False, "Password-protected PDFs are not supported."
+                    return False, (
+                        "Password-protected PDFs are not supported."
+                    )
 
                 if pdf.page_count == 0:
                     return False, "The PDF contains no pages."
+
+                if pdf.page_count > MAX_PDF_PAGES:
+                    return False, (
+                        f"Documents cannot exceed "
+                        f"{MAX_PDF_PAGES} pages."
+                    )
 
         else:
 
@@ -51,15 +65,38 @@ def validate_document(filename, file_data):
                 )
 
                 if image.format != expected_format:
-                    return False, "Image content does not match its extension."
+                    return False, (
+                        "Image content does not match its extension."
+                    )
+
+                width, height = image.size
+
+                if (
+                    width > MAX_IMAGE_DIMENSION
+                    or height > MAX_IMAGE_DIMENSION
+                ):
+                    return False, (
+                        "Image dimensions exceed the supported limit."
+                    )
+
+                if width * height > MAX_IMAGE_PIXELS:
+                    return False, (
+                        "Image resolution exceeds 12 megapixels."
+                    )
 
                 image.verify()
 
+    except Image.DecompressionBombError:
+
+        return False, (
+            "Image resolution exceeds the supported limit."
+        )
+
     except Exception:
+
         return False, "The document is invalid or corrupted."
 
     return True, "Document validation successful."
-
 
 def validate_document_content(pages):
 
@@ -177,3 +214,87 @@ def validate_chat_question(question):
         )
 
     return True, ""
+
+def contains_telugu(text):
+
+    return any(
+        "\u0C00" <= char <= "\u0C7F"
+        and char.isalpha()
+        for char in text
+    )
+
+
+def validate_analysis_language(analysis, language):
+
+    if language not in ("en", "te"):
+        return False, ["Unsupported language."]
+
+    # Apply Telugu script validation only when Telugu
+    # is the requested output language.
+    if language == "en":
+        return True, []
+
+    errors = []
+
+    def check_text(value, field_name):
+
+        if not isinstance(value, str) or not value.strip():
+
+            errors.append(
+                f"{field_name}: Missing text."
+            )
+
+        elif not contains_telugu(value):
+
+            errors.append(
+                f"{field_name}: Telugu text required."
+            )
+
+    # Validate document type
+    check_text(
+        analysis.get("document_type"),
+        "document_type"
+    )
+
+    # Validate explanations
+    for category in [
+        "summary",
+        "important_dates",
+        "amounts",
+        "obligations",
+        "consequences",
+        "warnings"
+    ]:
+
+        for index, finding in enumerate(
+            analysis.get(category, [])
+        ):
+
+            check_text(
+                finding.get("explanation"),
+                f"{category}[{index}].explanation"
+            )
+
+            # Validate titles where applicable
+            if category in [
+                "obligations",
+                "consequences",
+                "warnings"
+            ]:
+
+                check_text(
+                    finding.get("title"),
+                    f"{category}[{index}].title"
+                )
+
+    # Validate checklist actions
+    for index, item in enumerate(
+        analysis.get("checklist", [])
+    ):
+
+        check_text(
+            item.get("action"),
+            f"checklist[{index}].action"
+        )
+
+    return len(errors) == 0, errors

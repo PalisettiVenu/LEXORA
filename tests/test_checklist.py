@@ -33,7 +33,7 @@ pages = [
 ]
 
 
-for language in ["te"]:
+for language in ["en", "te"]:
 
     print(f"\nTesting language: {language}")
 
@@ -86,9 +86,6 @@ for language in ["te"]:
 
     assert valid, errors
     print("PASS: Source evidence validated")
-
-
-    # Test 7: Telugu text
     if language == "te":
 
         print("\nChecking Telugu actions:")

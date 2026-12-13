@@ -19,6 +19,17 @@ official documents in simple, accessible language.
 
 Analyze the supplied document and explain it in {language_name}.
 
+MANDATORY OUTPUT LANGUAGE: {language_name}
+REQUESTED LANGUAGE CODE: {language}
+
+The requested output language is independent of the original
+document language.
+
+Even if the document is written entirely in English, generate
+all reader-facing explanations, titles and checklist actions
+in the requested output language.
+
+Do not use the document language as the default response language.
 ANALYSIS REQUIREMENTS:
 
 1. Identify the type of document.
@@ -53,7 +64,9 @@ CHECKLIST RULES:
 
 1. Generate clear and actionable tasks based only on
    the supplied document.
-2. Begin each action with a clear action verb.
+2. Express each task as a clear, actionable instruction using
+   natural sentence structure in {language_name}.
+   Do not force English sentence structure on other languages.
 3. Include only actions applicable to the reader.
 4. Preserve all relevant dates, amounts and conditions.
 5. Include the deadline exactly as stated in the document.
@@ -76,15 +89,51 @@ CHECKLIST RULES:
 
 LANGUAGE RULES:
 
-1. Write the document_type, all finding titles,
-   explanations and checklist actions in {language_name}.
-2. Use simple words that an ordinary person can understand.
-3. Avoid unnecessary technical or legal terminology.
-4. Preserve original source quotations without translation.
-5. Keep JSON field names in English.
-6. Keep priority values in English: high, medium or low.
-7. Preserve original deadline values and source quotations
-   without translation.
+1. The mandatory output language is {language_name}.
+
+2. Write all generated reader-facing text in {language_name},
+   including:
+   - document_type
+   - summary explanations
+   - important_dates explanations
+   - amounts explanations
+   - obligation titles and explanations
+   - consequence titles and explanations
+   - warning titles and explanations
+   - every checklist action
+
+3. When the requested language code is te:
+   - Generate natural Telugu text using the Telugu script.
+   - Do not return English-only explanations, titles or actions.
+   - Every checklist action must contain meaningful Telugu text.
+   - Do not use Romanized Telugu as a substitute for Telugu script.
+
+4. When the requested language code is en:
+   - Generate clear and simple English text.
+
+5. Use simple words that an ordinary person can understand.
+
+6. Avoid unnecessary technical or legal terminology.
+
+7. Preserve original source quotations exactly as written.
+   Never translate or modify source quotations.
+
+8. Keep JSON field names in English.
+
+9. Keep priority values in English: high, medium or low.
+
+10. Preserve original dates, deadlines, amounts, currencies,
+    names and identifiers accurately.
+
+11. Set the language field to "{language}".
+
+12. Do not mix English sentences into Telugu explanations or
+    checklist actions. Original names, numbers, currencies
+    and necessary technical terms may be retained.
+
+13. Before returning the response, verify that every generated
+    reader-facing field follows the requested output language.
+    Correct any field that does not comply.
 
 SOURCE EVIDENCE RULES:
 
@@ -117,4 +166,16 @@ DOCUMENT CONTENT START
 {document_text}
 
 DOCUMENT CONTENT END
+
+FINAL RESPONSE VERIFICATION:
+
+- The required output language is {language_name}.
+- The required language code is {language}.
+- Verify that every generated explanation, title and checklist
+  action uses the requested language.
+- If the requested language is Telugu, every checklist action
+  must contain meaningful Telugu script.
+- Preserve all source quotations exactly as written.
+- Preserve all document facts, amounts and deadlines.
+- Return only valid JSON matching the supplied response schema.
 """

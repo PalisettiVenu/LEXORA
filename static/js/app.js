@@ -521,7 +521,7 @@ function updateProcessingStep(currentStep) {
         if (index < currentStep) {
 
             step.classList.add("completed");
-            indicator.textContent = "âœ“";
+            indicator.textContent = "\u2713";
 
         } else if (index === currentStep) {
 
@@ -701,7 +701,7 @@ function createSourceEvidence(sources) {
         location.className = "source-location";
 
         location.textContent =
-            `Page ${source.page_number} Â· ` +
+            `Page ${source.page_number} \u00B7 ` +
             `Line ${source.line_number}`;
 
         const quote = document.createElement("blockquote");
@@ -740,7 +740,7 @@ function createFindingCard(finding, section, index) {
         case "summary":
 
             title = state.language === "te"
-                ? `à°…à°‚à°¶à°‚ ${index + 1}`
+                ? `అంశం ${index + 1}`
                 : `Key point ${index + 1}`;
 
             break;
@@ -943,9 +943,8 @@ function updateChecklistProgress() {
         "aria-valuenow",
         String(percentage)
     );
-
     caption.textContent =
-        `${completed} of ${total} tasks completed Â· ` +
+        `${completed} of ${total} tasks completed \u00B7 ` +
         `${remaining} remaining`;
 }
 
@@ -1179,9 +1178,8 @@ function renderChatMessages() {
             role: "assistant",
 
             content: state.language === "te"
-                ? "à°¨à°®à°¸à±à°•à°¾à°°à°‚! à°®à±€ à°ªà°¤à±à°°à°‚ à°—à±à°°à°¿à°‚à°šà°¿ à°¨à°¨à±à°¨à± à°ªà±à°°à°¶à±à°¨à°²à± à°…à°¡à°—à°‚à°¡à°¿."
+                ? "నమస్కారం! మీ పత్రం గురించి నన్ను ప్రశ్నలు అడగండి. మీ పత్రంలోని సమాచారం ఆధారంగా సమాధానాలు ఇస్తాను."
                 : "Hello! Ask me anything about your uploaded document. I will use the document to support my answers.",
-
             sources: []
 
         };
