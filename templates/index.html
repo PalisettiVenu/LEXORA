@@ -3,31 +3,893 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LEXORA</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Understand complex official documents
+          in your own language with LEXORA.">
+
+    <meta name="theme-color" content="#0F172A">
+
+    <title>LEXORA | Clarity in every clause</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script defer
+            src="{{ url_for('static', filename='js/app.js') }}">
+    </script>
 </head>
+
 <body>
+    <a href="#main-content" class="skip-link">
+        Skip to main content
+    </a>
 
-    <h1>LEXORA</h1>
-    <p>Clarity in every clause.</p>
+    <!-- Navigation -->
 
-    <h2>Upload your document</h2>
+    <header class="site-header">
+        <nav class="container navbar"
+             aria-label="Main navigation">
 
-    <form action="/upload" method="POST" enctype="multipart/form-data">
+            <a href="/" class="brand"
+               aria-label="LEXORA home">
 
-        <label for="document">Choose a PDF or image:</label>
+                <span class="brand-icon">
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16
+                                 a2 2 0 0 0 2 2h12
+                                 a2 2 0 0 0 2-2V8z"/>
+                        <path d="M14 2v6h6"/>
+                        <path d="m8 15 3 3 5-6"/>
+                    </svg>
+                </span>
 
-        <input
-            type="file"
-            id="document"
-            name="document"
-            accept=".pdf,.jpg,.jpeg,.png"
-            required
-        >
+                <span class="brand-text">
+                    <strong>LEXORA<span>.</span></strong>
+                    <small>Clarity in every clause.</small>
+                </span>
 
-        <button type="submit">Upload Document</button>
+            </a>
+
+            <div class="nav-links">
+                <a href="#how-it-works">How it works</a>
+                <a href="#about">About</a>
+                <a href="#upload-section"
+                   class="nav-button">
+                    Get started
+                </a>
+            </div>
+
+        </nav>
+    </header>
+
+
+    <main id="main-content" tabindex="-1">
+        <div id="landing-page">
+
+        <!-- Hero section -->
+
+        <section class="hero">
+
+            <div class="container hero-layout">
+
+                <div class="hero-content">
+
+                    <span class="eyebrow">
+                        <span class="status-dot"></span>
+                        YOUR AI DOCUMENT COMPANION
+                    </span>
+
+                    <h1>
+                        Complex documents.
+                        <span>Simple answers.</span>
+                    </h1>
+
+                    <p class="hero-description">
+                        From rental agreements to government
+                        notices, understand what matters,
+                        in your own language.
+                    </p>
+
+                    <p class="hero-secondary">
+                        Know your obligations, discover important
+                        deadlines and take your next step with
+                        confidence.
+                    </p>
+
+                    <div class="hero-features">
+
+                        <div class="hero-feature">
+                            <span class="feature-check"
+                                  aria-hidden="true">✓</span>
+                            English &amp; Telugu
+                        </div>
+
+                        <div class="hero-feature">
+                            <span class="feature-check"
+                                  aria-hidden="true">✓</span>
+                            Source-backed explanations
+                        </div>
+
+                        <div class="hero-feature">
+                            <span class="feature-check"
+                                  aria-hidden="true">✓</span>
+                            Personalized action checklist
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Upload card -->
+
+                <section class="upload-card"
+                         id="upload-section"
+                         aria-labelledby="upload-heading">
+
+                    <div class="card-heading">
+                        <h2 id="upload-heading">
+                            Understand your document
+                        </h2>
+
+                        <p>
+                            Upload a document and choose
+                            your preferred language.
+                        </p>
+                    </div>
+
+                    <form id="upload-form"
+                          action="/upload"
+                          method="POST"
+                          enctype="multipart/form-data">
+
+                        <div class="drop-zone" id="drop-zone">
+
+                            <div class="upload-icon">
+                                <svg viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.6"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round"
+                                     aria-hidden="true">
+
+                                    <path d="M12 16V4"/>
+                                    <path d="m7 9 5-5 5 5"/>
+                                    <path d="M4 16v3a1 1 0 0 0
+                                             1 1h14a1 1 0 0 0
+                                             1-1v-3"/>
+                                </svg>
+                            </div>
+
+                            <h3>Drag and drop your document</h3>
+
+                            <p>or select a file from your device</p>
+
+                            <input type="file"
+                                   id="document"
+                                   name="document"
+                                   accept=".pdf,.jpg,.jpeg,.png"
+                                   class="visually-hidden"
+                                   aria-label="Choose a document"
+                                   aria-describedby="file-hint">
+
+                            <button type="button"
+                                    id="browse-button"
+                                    class="browse-button">
+                                Browse files
+                            </button>
+
+                            <small id="file-hint">
+                                PDF, JPG, JPEG, PNG · Up to 10 MB
+                            </small>
+
+                        </div>
+
+
+                        <!-- Selected file -->
+
+                        <div id="selected-file"
+                             class="selected-file"
+                             hidden>
+
+                            <div class="file-icon"
+                                 aria-hidden="true">
+                                <svg viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.7">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2
+                                             v16a2 2 0 0 0 2 2h12
+                                             a2 2 0 0 0 2-2V8z"/>
+                                    <path d="M14 2v6h6"/>
+                                    <path d="M8 13h8M8 17h8"/>
+                                </svg>
+                            </div>
+
+                            <div class="file-details">
+                                <strong id="file-name"></strong>
+                                <small id="file-size"></small>
+                            </div>
+
+                            <button type="button"
+                                    id="remove-file"
+                                    class="remove-button"
+                                    aria-label="Remove selected document">
+                                &times;
+                            </button>
+
+                        </div>
+
+
+                        <!-- Error message -->
+
+                        <div id="upload-error"
+                             class="error-message"
+                             role="alert"
+                             hidden>
+                        </div>
+
+
+                        <!-- Language selection -->
+
+                        <fieldset class="language-fieldset">
+
+                            <legend>Explanation language</legend>
+
+                            <div class="language-options">
+
+                                <label class="language-option">
+
+                                    <input type="radio"
+                                           name="language"
+                                           value="en"
+                                           checked>
+
+                                    <span class="language-label">
+                                        <strong>English</strong>
+                                        <small>English</small>
+                                    </span>
+
+                                </label>
+
+                                <label class="language-option">
+
+                                    <input type="radio"
+                                           name="language"
+                                           value="te">
+
+                                    <span class="language-label">
+                                        <strong lang="te">
+                                            తెలుగు
+                                        </strong>
+                                        <small>Telugu</small>
+                                    </span>
+
+                                </label>
+
+                            </div>
+
+                        </fieldset>
+
+
+                        <button type="submit"
+                                id="analyze-button"
+                                class="primary-button"
+                                disabled>
+
+                            <svg viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.7"
+                                 aria-hidden="true">
+                                <path d="m12 3 2.5 6.5L21 12
+                                         l-6.5 2.5L12 21
+                                         l-2.5-6.5L3 12
+                                         l6.5-2.5z"/>
+                            </svg>
+
+                            Analyze document
+
+                            <span aria-hidden="true">→</span>
+
+                        </button>
+
+                        <p id="upload-status"
+                           class="upload-status"
+                           role="status"
+                           aria-live="polite">
+                            Select a document to get started.
+                        </p>
+
+<!-- Document processing -->
+
+<div id="processing-panel"
+     class="processing-panel"
+     role="status"
+     aria-live="polite"
+     hidden>
+
+    <div class="processing-header">
+
+        <div class="loading-spinner"
+             aria-hidden="true">
+        </div>
+
+        <div>
+            <h3 id="processing-title">
+                Processing your document
+            </h3>
+
+            <p id="processing-description">
+                Please wait while we prepare your document.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="processing-steps">
+
+        <div class="processing-step"
+             id="step-extraction">
+
+            <span class="step-indicator"
+                  aria-hidden="true">1</span>
+
+            <span>Document extraction</span>
+
+        </div>
+
+        <div class="processing-step"
+             id="step-analysis">
+
+            <span class="step-indicator"
+                  aria-hidden="true">2</span>
+
+            <span>AI document analysis</span>
+
+        </div>
+
+        <div class="processing-step"
+             id="step-complete">
+
+            <span class="step-indicator"
+                  aria-hidden="true">3</span>
+
+            <span>Results ready</span>
+
+        </div>
+
+    </div>
+
+    <p class="processing-note">
+        Scanned documents and longer files may take
+        more time. Please keep this page open.
+    </p>
+
+</div>
+
+<!-- Analysis success -->
+
+<div id="analysis-success"
+     class="analysis-success"
+     role="status"
+     hidden>
+
+    <strong>✓ Document analyzed successfully</strong>
+
+    <p id="analysis-success-details"></p>
+
+</div>
+
+
+                    </form>
+
+                </section>
+
+            </div>
+
+        </section>
+
+
+        <!-- Supported document types -->
+
+        <section class="document-types">
+
+            <div class="container">
+
+                <p class="section-kicker">
+                    UNDERSTAND EVERYDAY DOCUMENTS
+                </p>
+
+                <div class="document-type-list">
+                    <span>Rental agreements</span>
+                    <span>Government notices</span>
+                    <span>Bank letters</span>
+                    <span>Insurance policies</span>
+                    <span>Utility bills</span>
+                    <span>School circulars</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- How it works -->
+
+        <section class="how-section" id="how-it-works">
+
+            <div class="container">
+
+                <div class="section-heading">
+                    <span class="eyebrow">SIMPLE BY DESIGN</span>
+                    <h2>From confusion to clarity.</h2>
+                    <p>Three simple steps to understand your document.</p>
+                </div>
+
+                <div class="steps-grid">
+
+                    <article class="step-card">
+                        <span class="step-number">01</span>
+                        <h3>Upload</h3>
+                        <p>
+                            Add a PDF, scanned document or
+                            photograph and choose your language.
+                        </p>
+                    </article>
+
+                    <article class="step-card">
+                        <span class="step-number">02</span>
+                        <h3>Understand</h3>
+                        <p>
+                            Get simple explanations, important
+                            dates, amounts and source references.
+                        </p>
+                    </article>
+
+                    <article class="step-card">
+                        <span class="step-number">03</span>
+                        <h3>Take action</h3>
+                        <p>
+                            Follow your action checklist and ask
+                            questions about your document.
+                        </p>
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Responsible AI -->
+
+        <section class="about-section" id="about">
+
+            <div class="container">
+
+                <div class="responsible-ai">
+
+                    <div>
+                        <span class="eyebrow">RESPONSIBLE AI</span>
+                        <h2>Clarity, not guesswork.</h2>
+                    </div>
+
+                    <p>
+                        LEXORA is designed to explain documents
+                        using their original content. AI-generated
+                        explanations may contain errors and do not
+                        replace professional legal, medical or
+                        financial advice. Always verify important
+                        information against the original document.
+                        Avoid uploading sensitive documents unless
+                        you are comfortable with AI processing.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+        </div>
+
+
+<!-- ========================================
+     Analysis Dashboard
+========================================= -->
+
+<section id="dashboard"
+         class="dashboard"
+         aria-labelledby="document-type"
+         hidden>
+
+    <div class="container">
+
+        <!-- Dashboard header -->
+
+        <div class="dashboard-header">
+
+            <div class="dashboard-document">
+
+                <span class="eyebrow">
+                    DOCUMENT WORKSPACE
+                </span>
+
+                <h1 id="document-type" tabindex="-1">
+                    Document analysis
+                </h1>
+
+                <div class="document-metadata">
+
+                    <span id="dashboard-filename"></span>
+
+                    <span class="metadata-dot"
+                          aria-hidden="true">•</span>
+
+                    <span id="dashboard-page-count"></span>
+
+                    <span class="metadata-dot"
+                          aria-hidden="true">•</span>
+
+                    <span id="dashboard-language"></span>
+
+                </div>
+
+            </div>
+
+            <button type="button"
+                    id="new-document-button"
+                    class="secondary-button">
+
+                <span aria-hidden="true">+</span>
+                New document
+
+            </button>
+
+        </div>
+
+
+        <!-- Overview statistics -->
+
+        <div class="overview-grid">
+
+            <article class="overview-card">
+
+                <span class="overview-icon teal"
+                      aria-hidden="true">01</span>
+
+                <strong id="dates-count">0</strong>
+
+                <p>Important dates</p>
+
+            </article>
+
+            <article class="overview-card">
+
+                <span class="overview-icon blue"
+                      aria-hidden="true">02</span>
+
+                <strong id="amounts-count">0</strong>
+
+                <p>Financial amounts</p>
+
+            </article>
+
+            <article class="overview-card">
+
+                <span class="overview-icon purple"
+                      aria-hidden="true">03</span>
+
+                <strong id="obligations-count">0</strong>
+
+                <p>Obligations</p>
+
+            </article>
+
+            <article class="overview-card">
+
+                <span class="overview-icon amber"
+                      aria-hidden="true">04</span>
+
+                <strong id="warnings-count">0</strong>
+
+                <p>Warnings</p>
+
+            </article>
+
+        </div>
+
+
+        <!-- Workspace -->
+
+        <div class="workspace-layout">
+
+            <!-- Sidebar navigation -->
+
+            <aside class="workspace-sidebar">
+
+                <p class="sidebar-heading">
+                    DOCUMENT INSIGHTS
+                </p>
+
+                <nav class="workspace-nav"
+                     aria-label="Analysis sections">
+
+                    <button type="button"
+                            class="workspace-link active"
+                            data-section="summary"
+                            aria-pressed="true">
+                        Summary
+                    </button>
+                    <button type="button"
+                            class="workspace-link"
+                            data-section="chat"
+                            aria-pressed="false">
+                        Ask your document
+                    </button>
+
+                    <button type="button"
+                            class="workspace-link"
+                            data-section="important_dates"
+                            aria-pressed="false">
+                        Important dates
+                    </button>
+
+                    <button type="button"
+                            class="workspace-link"
+                            data-section="amounts"
+                            aria-pressed="false">
+                        Financial amounts
+                    </button>
+
+                    <button type="button"
+                            class="workspace-link"
+                            data-section="obligations"
+                            aria-pressed="false">
+                        Obligations
+                    </button>
+
+                    <button type="button"
+                            class="workspace-link"
+                            data-section="consequences"
+                            aria-pressed="false">
+                        Consequences
+                    </button>
+
+                    <button type="button"
+                            class="workspace-link"
+                            data-section="warnings"
+                            aria-pressed="false">
+                        Warnings
+                    </button>
+                    <button type="button"
+                            class="workspace-link"
+                            data-section="checklist"
+                            aria-pressed="false">
+                        Action checklist
+                    </button>
+
+                </nav>
+
+                <div class="sidebar-note">
+
+                    <strong>Source-backed insights</strong>
+
+                    <p>
+                        Expand the source evidence to verify
+                        information against the original
+                        document.
+                    </p>
+
+                </div>
+
+            </aside>
+
+
+            <!-- Dynamic analysis content -->
+
+            <section class="workspace-content"
+                     aria-labelledby="section-title">
+
+                <div class="workspace-heading">
+
+                    <div>
+
+                        <h2 id="section-title">
+                            Plain-language summary
+                        </h2>
+
+                        <p id="section-description">
+                            Understand the main points
+                            of your document.
+                        </p>
+
+                    </div>
+
+                    <span id="section-count"
+                          class="section-count">
+                    </span>
+
+                </div>
+
+                <div id="findings-list"
+                     class="findings-list"
+                     aria-live="polite">
+                </div>
+                <!-- Document-Grounded Chat -->
+
+<div id="chat-panel" class="chat-panel" hidden>
+
+    <div class="chat-intro">
+
+        <span class="chat-intro-icon" aria-hidden="true">
+            AI
+        </span>
+
+        <div>
+            <h3>Your document assistant</h3>
+
+            <p>
+                Ask questions and explore information
+                directly from your uploaded document.
+            </p>
+        </div>
+
+    </div>
+
+    <div id="chat-messages"
+         class="chat-messages"
+         role="log"
+         aria-label="Document conversation"
+         aria-live="polite"
+         tabindex="0">
+    </div>
+
+    <div id="suggested-questions"
+         class="suggested-questions">
+
+        <p>Suggested questions</p>
+
+        <div class="suggestion-list">
+
+            <button type="button"
+                    class="suggestion-button"
+                    data-question="What are the most important things I should know?">
+                Key information
+            </button>
+
+            <button type="button"
+                    class="suggestion-button"
+                    data-question="What actions should I take next?">
+                Next steps
+            </button>
+
+            <button type="button"
+                    class="suggestion-button"
+                    data-question="Are there any deadlines I should know about?">
+                Important deadlines
+            </button>
+
+            <button type="button"
+                    class="suggestion-button"
+                    data-question="What happens if I do not follow the requirements?">
+                Possible consequences
+            </button>
+
+        </div>
+
+    </div>
+
+    <div id="chat-loading"
+         class="chat-loading"
+         role="status"
+         hidden>
+
+        <div class="loading-spinner"
+             aria-hidden="true"></div>
+
+        <span>Finding information in your document...</span>
+
+    </div>
+
+    <div id="chat-error"
+         class="error-message"
+         role="alert"
+         hidden>
+    </div>
+
+    <form id="chat-form" class="chat-form">
+
+        <label for="chat-question"
+               class="visually-hidden">
+            Ask a question about your document
+        </label>
+
+        <div class="chat-input-row">
+
+            <textarea id="chat-question"
+                        placeholder="Ask a question about your document..."
+                        rows="2"
+                        maxlength="1000"
+                        aria-label="Question about your document"
+                        aria-describedby="chat-character-count"
+                        required></textarea>
+
+            <button id="chat-send-button"
+                    type="submit"
+                    class="chat-send-button">
+                Send
+            </button>
+
+        </div>
+
+        <div class="chat-input-footer">
+
+            <span>Answers are based on your document.</span>
+
+            <span id="chat-character-count">
+                0/1000
+            </span>
+
+        </div>
 
     </form>
+
+</div>
+
+            </section>
+
+        </div>
+
+
+        <!-- Disclaimer -->
+
+        <div class="dashboard-disclaimer">
+
+            <strong>Important:</strong>
+
+            AI-generated explanations may contain errors.
+            Verify important information using the original
+            document. LEXORA does not replace professional
+            legal, medical or financial advice.
+
+        </div>
+
+    </div>
+
+</section>
+
+
+    </main>
+
+
+    <!-- Footer -->
+
+    <footer class="site-footer">
+
+        <div class="container footer-layout">
+
+            <div>
+                <strong>LEXORA.</strong>
+                <p>Clarity in every clause.</p>
+            </div>
+
+            <p>Built for better document understanding.</p>
+
+        </div>
+
+    </footer>
 
 </body>
 </html>
